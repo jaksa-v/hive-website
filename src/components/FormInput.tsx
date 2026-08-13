@@ -14,19 +14,20 @@ export const FormInput: React.FC<FormInputProps> = ({
   type = "text",
 }) => {
   return (
-    <label className="flex gap-3 items-center px-5 py-3 w-full bg-white rounded-3xl border border-solid border-[#858584] min-h-[46px]">
+    <label className="group flex gap-3 items-center px-5 py-3 w-full bg-white/[0.045] rounded-2xl border border-white/10 min-h-[54px] transition-all duration-200 focus-within:border-[#02C9BF]/45 focus-within:ring-4 focus-within:ring-[#02C9BF]/[0.06]">
       <img
         loading="lazy"
         src={icon}
-        alt={`${placeholder} input ikona`}
-        className="object-contain shrink-0 self-stretch my-auto w-5 aspect-square"
+        alt=""
+        aria-hidden="true"
+        className="object-contain shrink-0 w-5 h-5 opacity-55 group-focus-within:opacity-90 transition-opacity"
       />
       <input
         type={type}
         placeholder={placeholder}
         name={name}
         required={required}
-        className="flex-1 shrink self-stretch my-auto basis-0 bg-transparent outline-none"
+        className="flex-1 bg-transparent outline-none text-white placeholder:text-white/35"
       />
     </label>
   );

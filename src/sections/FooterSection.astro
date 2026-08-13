@@ -2,99 +2,69 @@
 import { Image } from "astro:assets";
 import infoIcon from "../assets/info-icon.png";
 import InstagramIcon from "../components/InstagramIcon.astro";
-import YouTubeIcon from "../components/YouTubeIcon.astro";
 import LinkedInIcon from "../components/LinkedInIcon.astro";
 ---
 
-<section
-  id="footer"
-  class="py-10 bg-[#3B3B3B] px-[30px] flex flex-col justify-center"
->
-  <div class="flex flex-col gap-y-[30px] max-w-screen-lg mx-auto w-full">
-    <div>
-      <Image class="h-12 w-12" src={infoIcon} alt="Hive logo" />
-    </div>
-    <div class="flex flex-col gap-y-[20px]">
-      <p class="text-[#ccc]">
-        Profesionalna organizacija tim bilding događaja za kompanije svih
-        veličina. Iskustvo koje gradi tim!
-      </p>
-      <p class="text-[#ccc]">
-        Povežite se s nama i pratite najnovije aktivnosti!
-      </p>
-      <div class="flex items-center gap-x-[10px]">
-        <a
-          href="https://www.linkedin.com/company/hive-agency-me/posts/?feedView=all"
-          target="_blank"
-        >
-          <LinkedInIcon />
-        </a>
-        <a href="https://www.instagram.com/hiveagency.me/" target="_blank">
-          <InstagramIcon />
-        </a>
-      </div>
+<footer id="footer" class="relative px-0 pt-8 pb-7 overflow-hidden">
+  <div class="hive-shell">
+    <div class="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#171a1c]/90 p-6 md:p-9 lg:p-10 shadow-[0_24px_80px_rgba(0,0,0,.25)]">
+      <div class="hive-ambient hive-ambient-magenta w-[300px] h-[300px] -right-[160px] -bottom-[180px]"></div>
+      <div class="hive-ambient hive-ambient-cyan w-[220px] h-[220px] -left-[140px] -top-[130px]"></div>
 
-      <div class="flex flex-col gap-y-[15px] mt-[10px]">
-        <a href="tel:+38267023001" class="flex items-center gap-x-[10px] group">
-          <div
-            class="bg-[#BF02C9]/20 p-1.5 rounded-full group-hover:bg-[#BF02C9]/30 transition-all duration-300"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ccc"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+      <div class="relative z-10 grid md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-end">
+        <div>
+          <Image class="h-11 w-11 mb-6" src={infoIcon} alt="Hive logo" loading="lazy" />
+          <p class="text-white text-[20px] md:text-[24px] font-semibold max-w-[650px] leading-snug tracking-[-0.02em]">
+            Profesionalna organizacija tim bilding događaja za kompanije svih
+            veličina. Iskustvo koje gradi tim!
+          </p>
+          <p class="hive-muted mt-4">
+            Povežite se s nama i pratite najnovije aktivnosti!
+          </p>
+
+          <div class="flex items-center gap-2.5 mt-6">
+            <a
+              href="https://www.linkedin.com/company/hive-agency-me/posts/?feedView=all"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="HIVE LinkedIn"
+              class="h-10 w-10 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
             >
-              <path
-                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-              ></path>
-            </svg>
-          </div>
-          <span
-            class="text-[#ccc] group-hover:text-white transition-all duration-300"
-            >+382 67 023 001</span
-          >
-        </a>
-        <a
-          href="mailto:office@hiveagency.me"
-          class="flex items-center gap-x-[10px] group"
-        >
-          <div
-            class="bg-[#BF02C9]/20 p-1.5 rounded-full group-hover:bg-[#BF02C9]/30 transition-all duration-300"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ccc"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              <LinkedInIcon />
+            </a>
+            <a
+              href="https://www.instagram.com/hiveagency.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="HIVE Instagram"
+              class="h-10 w-10 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
             >
-              <path
-                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-              ></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
-            </svg>
+              <InstagramIcon />
+            </a>
           </div>
-          <span
-            class="text-[#ccc] group-hover:text-white transition-all duration-300"
-            >office@hiveagency.me</span
-          >
+
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-5 mt-6 text-sm">
+            <a href="tel:+38267023001" class="group flex items-center gap-2.5 text-[#bfc5c8] hover:text-white transition-colors">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#02C9BF] shadow-[0_0_12px_rgba(2,201,191,.6)]"></span>
+              +382 67 023 001
+            </a>
+            <a href="mailto:office@hiveagency.me" class="group flex items-center gap-2.5 text-[#bfc5c8] hover:text-white transition-colors">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#BF02C9] shadow-[0_0_12px_rgba(191,2,201,.6)]"></span>
+              office@hiveagency.me
+            </a>
+          </div>
+        </div>
+
+        <a href="/contact" class="hive-btn-primary w-full md:w-auto md:min-w-[180px]">
+          <span>Prijavi se</span>
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
-    <a href="/contact">
-      <button
-        class="bg-[#BF02C9] hover:bg-[#a102ac] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg rounded-[20px] w-full md:max-w-[200px] py-3"
-      >
-        <span class="text-white font-semibold">Prijavi se</span>
-      </button>
-    </a>
+
+    <div class="flex justify-between items-center gap-4 py-6 text-[11px] font-mono text-white/35">
+      <span>HIVE</span>
+      <span>Iskustvo koje gradi tim.</span>
+    </div>
   </div>
-</section>
+</footer>

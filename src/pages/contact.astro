@@ -1,8 +1,6 @@
 ---
 import ContactForm from "../components/ContactForm";
 import Layout from "../layouts/Layout.astro";
-import image from "../assets/contact-image.png";
-import { Image } from "astro:assets";
 ---
 
 <Layout
@@ -10,9 +8,10 @@ import { Image } from "astro:assets";
   description="Kontaktirajte HIVE tim za organizaciju vašeg sledećeg događaja. Pošaljite nam poruku i kreirajmo zajedno nezaboravno iskustvo za vaš tim."
 >
   <div
-    class="min-h-screen md:px-0 flex flex-col md:flex-row justify-center items-center"
+    class="min-h-screen pt-[74px] md:pt-[96px] pb-12 flex flex-col md:flex-row justify-center items-center relative overflow-hidden"
   >
-    <!-- <Image class="max-w-screen-md w-full" src={image} alt="Contact image" /> -->
+    <div class="hive-ambient hive-ambient-cyan w-[360px] h-[360px] -left-[220px] top-[20%]"></div>
+    <div class="hive-ambient hive-ambient-magenta w-[360px] h-[360px] -right-[220px] bottom-[5%]"></div>
     <ContactForm client:load />
   </div>
 </Layout>

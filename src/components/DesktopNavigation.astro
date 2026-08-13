@@ -13,34 +13,36 @@ const currentPath = Astro.url.pathname;
 ---
 
 <nav
-  class="fixed border-0.5 border-b border-gray-500 top-0 left-0 right-0 z-50 bg-[#2B2B2B] w-full hidden md:block px-[50px]"
+  data-hive-nav
+  class="hive-nav fixed top-0 left-0 right-0 z-50 w-full hidden md:block px-8 lg:px-[50px]"
 >
-  <div class="flex justify-between items-center max-w-screen-lg mx-auto">
-    <a href="/">
-      <img class="h-24 w-24 -my-3" src={hiveLogo.src} alt="Hive logo" />
+  <div class="flex justify-between items-center max-w-[1120px] mx-auto h-[74px]">
+    <a href="/" class="relative z-10 flex items-center" aria-label="HIVE naslovna">
+      <img class="h-[72px] w-[72px] object-contain" src={hiveLogo.src} alt="Hive logo" />
     </a>
-    <ul class="flex gap-x-4 items-center">
+    <ul class="flex gap-x-1 items-center">
       {
-        navigationItems.map((item) => (
-          <a
-            href={item.url}
-            class:list={[
-              "rounded-[20px] px-4 py-2 cursor-pointer group transition-transform duration-200 hover:scale-105 block",
-              { "bg-[#BF02C9] px-8 py-3": item.label === "Kontakt" },
-              "font-semibold",
-              {
-                "text-[#d3d3d3] hover:text-white":
-                  currentPath !== item.url && item.label !== "Kontakt",
-              },
-              { "text-white": currentPath === item.url },
-              {
-                "text-white": item.label === "Kontakt",
-              },
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
+        navigationItems.map((item) => {
+          const isContact = item.label === "Kontakt";
+          const isActive = currentPath === item.url || (item.url !== "/" && currentPath.startsWith(item.url));
+          return (
+            <li>
+              <a
+                href={item.url}
+                class:list={[
+                  "font-semibold text-sm lg:text-[15px] transition-colors duration-200",
+                  isContact
+                    ? "hive-btn-primary !min-h-[42px] !py-2 !px-6 ml-2"
+                    : "hive-nav-link rounded-full px-4 py-3 block",
+                  !isContact && isActive ? "text-white is-active" : "",
+                  !isContact && !isActive ? "text-[#b9c0c3] hover:text-white" : "",
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
   </div>

@@ -3,42 +3,42 @@ import CategoryCard from "../components/CategoryCard.astro";
 import { getCollection } from "astro:content";
 
 const categories = await getCollection("categories");
+const desktopLayout = [
+  "md:col-span-4 md:h-[330px]",
+  "md:col-span-2 md:h-[330px]",
+  "md:col-span-2 md:h-[250px]",
+  "md:col-span-2 md:h-[250px]",
+  "md:col-span-2 md:h-[250px]",
+  "md:col-span-6 md:h-[270px]",
+];
 ---
 
-<section
-  id="categories"
-  class="w-full min-h-[calc(100vh-56px)] px-[30px] md:px-0 flex flex-col justify-center relative overflow-hidden"
->
-  <div
-    class="absolute inset-0 bg-gradient-to-b from-[#2a2a2a] to-[#1e1e1e] opacity-20 z-0"
-  >
-  </div>
-  <div class="absolute inset-0 bg-[#212121] opacity-50 z-0"></div>
-  <div
-    class="max-w-screen-lg mx-auto py-8 flex flex-col gap-y-[30px] md:gap-y-[50px] relative z-10"
-  >
-    <div
-      class="flex flex-col gap-y-6 items-start sm:flex-row justify-between sm:items-center sm:gap-y-2"
-    >
-      <h2
-        class="text-white font-semibold text-[28px] md:text-[36px] lg:text-[48px] leading-[1.4]"
-      >
-        Kategorije Aktivnosti
-      </h2>
-      <a
-        href="/categories"
-        class="text-white bg-[#BF02C9] hover:bg-[#a902b0] px-4 py-2 rounded-full font-medium transition-colors"
-      >
-        Pogledaj sve
+<section id="categories" class="hive-section relative overflow-hidden">
+  <div class="hive-ambient hive-ambient-magenta w-[360px] h-[360px] -left-[220px] top-1/3"></div>
+  <div class="hive-shell relative z-10">
+    <div class="flex flex-col sm:flex-row gap-6 justify-between sm:items-end mb-9 md:mb-12" data-reveal>
+      <div>
+        <div class="flex items-center gap-4 mb-3">
+          <span class="hive-eyebrow">PRONAĐI FORMAT</span>
+          <span class="hive-section-number">02</span>
+        </div>
+        <h2 class="hive-heading text-white font-semibold text-[32px] md:text-[42px] lg:text-[52px] leading-[1.05]">
+          Kategorije Aktivnosti
+        </h2>
+      </div>
+      <a href="/categories" class="hive-btn-secondary !min-h-[44px] !py-2.5 !px-5 shrink-0">
+        Pogledaj sve <span aria-hidden="true">→</span>
       </a>
     </div>
-    <div class="grid grid-cols-2 md:hidden gap-5">
-      {categories.map((item) => <CategoryCard category={item.data} />)}
-    </div>
-    <div class="hidden md:flex flex-wrap justify-center gap-5">
+
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
       {
-        categories.map((item) => (
-          <div class="w-[calc(33.333%-16px)]">
+        categories.map((item, index) => (
+          <div
+            class:list={["h-[220px]", desktopLayout[index] || "md:col-span-2 md:h-[250px]"]}
+            data-reveal
+            style={`--reveal-delay:${Math.min(index * 55, 275)}ms`}
+          >
             <CategoryCard category={item.data} />
           </div>
         ))

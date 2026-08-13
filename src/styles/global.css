@@ -1,0 +1,406 @@
+:root {
+  --hive-bg: #111315;
+  --hive-surface: #181b1e;
+  --hive-surface-2: #202428;
+  --hive-line: rgba(255, 255, 255, 0.09);
+  --hive-text: #f7f8f8;
+  --hive-muted: #aeb5b9;
+  --hive-cyan: #02c9bf;
+  --hive-magenta: #bf02c9;
+  --hive-radius: 24px;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--hive-bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--hive-text);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(2, 201, 191, 0.08), transparent 28rem),
+    radial-gradient(circle at 86% 24%, rgba(191, 2, 201, 0.07), transparent 30rem),
+    radial-gradient(circle at 50% 80%, rgba(2, 201, 191, 0.045), transparent 34rem),
+    var(--hive-bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(2, 201, 191, 0.3);
+  color: white;
+}
+
+a,
+button,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+}
+
+.hive-shell {
+  width: min(1120px, calc(100% - 60px));
+  margin-inline: auto;
+}
+
+.hive-section {
+  position: relative;
+  padding-block: clamp(72px, 8vw, 112px);
+}
+
+.hive-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Space Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8ee7e2;
+}
+
+.hive-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hive-cyan), rgba(2, 201, 191, 0));
+}
+
+.hive-heading {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hive-muted {
+  color: var(--hive-muted);
+}
+
+.hive-glass {
+  background: rgba(24, 27, 30, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hive-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--hive-line);
+  background: linear-gradient(180deg, rgba(31, 35, 38, 0.96), rgba(20, 22, 25, 0.98));
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 420ms ease,
+    border-color 420ms ease,
+    background-color 420ms ease;
+}
+
+.hive-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(2, 201, 191, 0.13),
+    rgba(191, 2, 201, 0.045) 28%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.hive-card:hover,
+.hive-card:focus-within {
+  transform: translateY(-7px);
+  border-color: rgba(2, 201, 191, 0.32);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.32),
+    0 0 0 1px rgba(2, 201, 191, 0.08);
+}
+
+.hive-card:hover::after,
+.hive-card:focus-within::after {
+  opacity: 1;
+}
+
+.hive-card .hive-media {
+  transition: transform 700ms cubic-bezier(0.2, 0.75, 0.2, 1), filter 500ms ease;
+}
+
+.hive-card:hover .hive-media,
+.hive-card:focus-within .hive-media {
+  transform: scale(1.045);
+  filter: saturate(1.06) contrast(1.02);
+}
+
+.hive-card .hive-arrow {
+  transition: transform 320ms cubic-bezier(0.2, 0.75, 0.2, 1), background-color 320ms ease, border-color 320ms ease;
+}
+
+.hive-card:hover .hive-arrow,
+.hive-card:focus-within .hive-arrow {
+  transform: translate(3px, -3px);
+  border-color: rgba(2, 201, 191, 0.48);
+  background: rgba(2, 201, 191, 0.13);
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.hive-beam {
+  position: relative;
+}
+
+.hive-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 30;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 280deg,
+    rgba(2, 201, 191, 0.1) 304deg,
+    rgba(2, 201, 191, 0.95) 326deg,
+    rgba(191, 2, 201, 0.95) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.hive-beam:hover::before,
+.hive-beam:focus-within::before {
+  opacity: 1;
+  animation: hive-beam-spin 950ms cubic-bezier(0.45, 0, 0.2, 1) 1;
+}
+
+@keyframes hive-beam-spin {
+  from { --beam-angle: 0deg; }
+  to { --beam-angle: 360deg; }
+}
+
+.hive-btn-primary,
+.hive-btn-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 650;
+  overflow: hidden;
+  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.2, 1), box-shadow 280ms ease, border-color 280ms ease, background-color 280ms ease;
+}
+
+.hive-btn-primary {
+  color: #fff;
+  background: linear-gradient(120deg, #b800c2, #d017da);
+  box-shadow: 0 10px 30px rgba(191, 2, 201, 0.2);
+}
+
+.hive-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -80%;
+  left: -45%;
+  width: 28%;
+  height: 260%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: rotate(18deg);
+  transition: left 560ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.hive-btn-primary:hover,
+.hive-btn-primary:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(191, 2, 201, 0.3);
+}
+
+.hive-btn-primary:hover::after,
+.hive-btn-primary:focus-visible::after {
+  left: 120%;
+}
+
+.hive-btn-secondary {
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hive-btn-secondary:hover,
+.hive-btn-secondary:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(2, 201, 191, 0.45);
+  background: rgba(2, 201, 191, 0.07);
+}
+
+.hive-nav {
+  border-bottom: 1px solid transparent;
+  background: rgba(17, 19, 21, 0.46);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease, backdrop-filter 260ms ease;
+}
+
+.hive-nav.is-scrolled {
+  background: rgba(17, 19, 21, 0.82);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.hive-nav-link {
+  position: relative;
+}
+
+.hive-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hive-cyan), var(--hive-magenta));
+  transition: left 260ms ease, right 260ms ease;
+}
+
+.hive-nav-link:hover::after,
+.hive-nav-link.is-active::after {
+  left: 14px;
+  right: 14px;
+}
+
+.hive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
+  color: #d6dcdf;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.hive-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hive-cyan);
+  box-shadow: 0 0 12px rgba(2, 201, 191, 0.65);
+}
+
+.hive-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hive-ambient {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(90px);
+  opacity: 0.16;
+}
+
+.hive-ambient-cyan {
+  background: var(--hive-cyan);
+}
+
+.hive-ambient-magenta {
+  background: var(--hive-magenta);
+}
+
+.hive-image-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+}
+
+.hive-image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(0,0,0,0.18));
+}
+
+.hive-section-number {
+  font-family: "Space Mono", monospace;
+  color: rgba(255,255,255,0.38);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 767px) {
+  .hive-shell {
+    width: min(100% - 36px, 1120px);
+  }
+
+  .hive-section {
+    padding-block: 64px;
+  }
+
+  .hive-card:hover,
+  .hive-card:focus-within {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

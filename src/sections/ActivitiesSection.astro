@@ -2,12 +2,11 @@
 import Carousel from "../components/Carousel";
 import { getCollection, type CollectionEntry } from "astro:content";
 
-// Function to shuffle array and get N random items
 function getRandomItems(
   array: CollectionEntry<"activities">[],
   n: number
 ): CollectionEntry<"activities">[] {
-  const shuffled = array.sort(() => 0.5 - Math.random());
+  const shuffled = [...array].sort(() => 0.5 - Math.random());
   return shuffled.slice(0, n);
 }
 
@@ -15,38 +14,31 @@ const allActivities = await getCollection("activities");
 const randomActivities = getRandomItems(allActivities, 9);
 ---
 
-<section
-  id="activities"
-  class="min-h-[calc(100vh-56px)] w-full relative px-[30px] md:px-[0px] flex flex-col justify-center py-12 overflow-hidden"
->
-  <div
-    class="absolute inset-0 bg-gradient-to-b from-[#252525] to-[#1a1a1a] opacity-20 z-0"
-  >
-  </div>
-  <div class="max-w-screen-lg mx-auto relative z-10 w-full">
-    <div class="flex flex-col gap-y-[30px]">
-      <div>
-        <h2
-          class="text-white font-semibold text-[28px] md:text-[36px] lg:text-[48px] leading-[1.4]"
-        >
-          Istražite Naše Aktivnosti
-        </h2>
-        <p class="text-white mt-[10px]">
-          Otkrijte raznovrsne tim bilding aktivnosti koje nudimo.
-        </p>
+<section id="activities" class="hive-section relative overflow-hidden">
+  <div class="hive-ambient hive-ambient-cyan w-[360px] h-[360px] -left-[230px] bottom-[5%]"></div>
+  <div class="hive-shell relative z-10">
+    <div class="mb-8 md:mb-10" data-reveal>
+      <div class="flex items-center gap-4 mb-3">
+        <span class="hive-eyebrow">ISTRAŽI HIVE</span>
+        <span class="hive-section-number">03</span>
       </div>
-      <div id="carousel-wrapper">
-        <Carousel
-          client:only="react"
-          type="activities"
-          slides={randomActivities.map(
-            (entry: CollectionEntry<"activities">) => ({
-              type: "activity",
-              data: entry.data,
-            })
-          )}
-        />
-      </div>
+      <h2 class="hive-heading text-white font-semibold text-[32px] md:text-[42px] lg:text-[52px] leading-[1.05]">
+        Istražite Naše Aktivnosti
+      </h2>
+      <p class="hive-muted mt-4 text-base md:text-lg">
+        Otkrijte raznovrsne tim bilding aktivnosti koje nudimo.
+      </p>
+    </div>
+
+    <div data-reveal style="--reveal-delay: 90ms;">
+      <Carousel
+        client:visible
+        type="activities"
+        slides={randomActivities.map((entry: CollectionEntry<"activities">) => ({
+          type: "activity",
+          data: entry.data,
+        }))}
+      />
     </div>
   </div>
 </section>

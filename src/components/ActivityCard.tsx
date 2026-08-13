@@ -1,13 +1,10 @@
-import React from "react";
-
-// Assuming a default image if picture is not provided
 import defaultCardImage from "../assets/program-card-image.png";
 
 interface ActivityCardProps {
   item: {
     id: number;
     title: string;
-    category: any; // Simplified for now
+    category: any;
     outdoor: boolean;
     description: string;
     duration: string;
@@ -18,39 +15,50 @@ interface ActivityCardProps {
 }
 
 export default function ActivityCard({ item }: ActivityCardProps) {
-  const { title, number_of_participatns, duration, picture } = item;
-  const imageUrl = picture ? picture : defaultCardImage.src;
+  const { title, number_of_participatns, duration, picture, outdoor } = item;
+  const imageUrl = picture || defaultCardImage.src;
 
   return (
-    <div className="bg-[#1E1E1E] rounded-[18px] flex flex-col p-4 border border-1 border-[#02C9BF] cursor-pointer transition-all duration-300 hover:shadow-[inset_0_0_15px_rgba(2,201,191,0.3)]">
-      {/* Link placeholder - adjust href as needed */}
-      <a href={`/activities/${item.id}`}>
-        <div className="rounded-[18px] flex flex-col relative h-[306px]">
-          <img
-            className="absolute inset-0 w-full h-full object-cover rounded-[18px]"
-            src={imageUrl}
-            alt={title}
-            onError={(e) => {
-              // Fallback if image fails to load
-              const target = e.target as HTMLImageElement;
-              target.onerror = null;
-              target.src = defaultCardImage.src;
-            }}
-          />
-          <div className="z-10 absolute w-full bottom-0 bg-[#3B3B3B] rounded-b-[18px] pt-2 pb-3 px-3">
-            <span className="text-white font-semibold">{title}</span>
-            <div className="flex gap-x-2 mt-2 font-mono">
-              <span className="text-xs text-[#858584]">
-                Broj učesnika:{" "}
-                <span className="text-white">{number_of_participatns}</span>
-              </span>
-              <span className="text-xs text-[#858584]">
-                Trajanje: <span className="text-white">{duration}</span>
-              </span>
-            </div>
+    <a
+      href={`/activities/${item.id}`}
+      data-spotlight
+      className="hive-card hive-beam group block rounded-[24px] p-3.5 h-full overflow-hidden no-underline"
+    >
+      <div className="relative rounded-[18px] overflow-hidden h-[285px] md:h-[305px]">
+        <img
+          className="hive-media absolute inset-0 w-full h-full object-cover"
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.onerror = null;
+            target.src = defaultCardImage.src;
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
+
+        <div className="absolute top-3 left-3">
+          <span className="hive-pill !bg-black/40 !border-white/15 backdrop-blur-md">
+            <span className="hive-pill-dot" />
+            {outdoor ? "Outdoor" : "Indoor"}
+          </span>
+        </div>
+        <div className="absolute top-3 right-3 hive-arrow h-10 w-10 rounded-full border border-white/15 bg-black/35 backdrop-blur-md flex items-center justify-center text-white text-lg">
+          ↗
+        </div>
+
+        <div className="absolute bottom-0 inset-x-0 p-4">
+          <h3 className="text-white font-semibold text-[20px] md:text-[22px] leading-tight tracking-[-0.02em] line-clamp-2">
+            {title}
+          </h3>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <span className="hive-pill !bg-black/35 !border-white/10">{number_of_participatns} učesnika</span>
+            <span className="hive-pill !bg-black/35 !border-white/10">{duration}</span>
           </div>
         </div>
-      </a>
-    </div>
+      </div>
+    </a>
   );
 }

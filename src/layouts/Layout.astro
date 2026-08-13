@@ -1,6 +1,8 @@
 ---
 import "@fontsource-variable/work-sans";
-import MobileNavigation from "../components/MobileNavigation.jsx";
+import "@fontsource/space-mono";
+import "../styles/global.css";
+import MobileNavigation from "../components/MobileNavigation";
 import DesktopNavigation from "../components/DesktopNavigation.astro";
 import FooterSection from "../sections/FooterSection.astro";
 import backgroundImage from "../assets/background.png";
@@ -30,10 +32,11 @@ const loadPartytown = import.meta.env.PROD;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="sr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     
@@ -123,53 +126,49 @@ const loadPartytown = import.meta.env.PROD;
       </>
     )}
   </head>
-  <body class="font-sans bg-[#2B2B2B] relative">
+  <body class="font-sans relative">
     <div
       class="fixed inset-0 w-full h-full z-[-1]"
-      style={`background-image: url(${backgroundImage.src}); background-size: cover; background-position: center; background-repeat: no-repeat; background-blend-mode: multiply; opacity: 0.15;`}
+      style={`background-image: url(${backgroundImage.src}); background-size: cover; background-position: center; background-repeat: no-repeat; background-blend-mode: multiply; opacity: 0.07;`}
     ></div>
     <MobileNavigation client:load />
     <DesktopNavigation />
     <slot />
   <FooterSection />
+    <script is:inline>
+      const revealItems = document.querySelectorAll("[data-reveal]");
+      if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+        revealItems.forEach((item) => revealObserver.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+      }
+
+      const navs = document.querySelectorAll("[data-hive-nav]");
+      const updateNav = () => navs.forEach((nav) => nav.classList.toggle("is-scrolled", window.scrollY > 18));
+      updateNav();
+      window.addEventListener("scroll", updateNav, { passive: true });
+
+      if (window.matchMedia("(pointer: fine)").matches) {
+        document.addEventListener("pointermove", (event) => {
+          const card = event.target.closest?.("[data-spotlight]");
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+    </script>
   </body>
 </html>
 
 <style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Responsive media queries for SEO compliance */
-  @media (max-width: 768px) {
-    .responsive-text {
-      font-size: 14px;
-      line-height: 1.4;
-    }
-  }
-
-  @media (min-width: 769px) and (max-width: 1024px) {
-    .responsive-text {
-      font-size: 16px;
-      line-height: 1.5;
-    }
-  }
-
-  @media (min-width: 1025px) {
-    .responsive-text {
-      font-size: 18px;
-      line-height: 1.6;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+  html, body { width: 100%; min-height: 100%; }
 </style>

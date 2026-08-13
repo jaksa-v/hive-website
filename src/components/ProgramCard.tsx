@@ -18,68 +18,71 @@ interface ProgramCardProps {
 
 export default function ProgramCard({ item }: ProgramCardProps) {
   const { title, participants, duration, activities, picture } = item;
-  const imageUrl = picture ? picture : cardImage.src;
+  const imageUrl = picture || cardImage.src;
 
   return (
-    <div className="bg-[#1E1E1E] rounded-[18px] flex flex-col p-4 border border-1 border-[#02C9BF] cursor-pointer transition-all duration-300 hover:shadow-[inset_0_0_15px_rgba(2,201,191,0.3)]">
-      <a href={`/programs/${item.id}`}>
-        <div className="rounded-[18px] flex flex-col relative h-[306px]">
-          <img
-            className="absolute inset-0 w-full h-full object-cover rounded-[18px]"
-            src={imageUrl}
-            alt={title}
-            onError={(e) => {
-              // Fallback if image fails to load
-              const target = e.target as HTMLImageElement;
-              target.onerror = null;
-              target.src = cardImage.src;
-            }}
-          />
-          <div className="z-10 absolute w-full bottom-0 bg-[#3B3B3B] rounded-b-[18px] pt-2 pb-3 px-3">
-            <div className="h-[48px] flex items-center">
-              <span className="text-white font-semibold line-clamp-2 text-lg md:text-xl lg:text-2xl">
-                {title}
-              </span>
-            </div>
-            <div className="flex gap-x-2 mt-2 font-mono">
-              <span className="text-xs text-[#858584]">
-                Broj učesnika:{" "}
-                <span className="text-white">{participants}</span>
-              </span>
-              <span className="text-xs text-[#858584]">
-                Trajanje: <span className="text-white">{duration}</span>
-              </span>
-            </div>
+    <a
+      href={`/programs/${item.id}`}
+      data-spotlight
+      className="hive-card hive-beam group block rounded-[24px] p-3.5 h-full overflow-hidden no-underline"
+    >
+      <div className="relative rounded-[18px] overflow-hidden h-[260px] md:h-[280px]">
+        <img
+          className="hive-media absolute inset-0 w-full h-full object-cover"
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.onerror = null;
+            target.src = cardImage.src;
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
+        <div className="absolute top-3 right-3 hive-arrow h-10 w-10 rounded-full border border-white/15 bg-black/35 backdrop-blur-md flex items-center justify-center text-white text-lg">
+          ↗
+        </div>
+
+        <div className="absolute bottom-0 inset-x-0 p-4 z-10">
+          <h3 className="text-white font-semibold text-[22px] md:text-[24px] leading-tight tracking-[-0.02em] line-clamp-2">
+            {title}
+          </h3>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <span className="hive-pill !bg-black/35 !border-white/10">{participants} učesnika</span>
+            <span className="hive-pill !bg-black/35 !border-white/10">{duration}</span>
           </div>
         </div>
-        <div className="flex gap-x-[14px] mt-4">
-          {activities.slice(0, 3).map((activity: Activity) => (
+      </div>
+
+      {activities.length > 0 && (
+        <div className="grid grid-cols-3 gap-2.5 mt-3">
+          {activities.slice(0, 3).map((activity) => (
             <div
               key={activity.title}
-              className="rounded-[14px] flex flex-col relative h-[92px] flex-1"
+              className="relative h-[78px] rounded-[14px] overflow-hidden border border-white/[0.06] bg-white/[0.03]"
             >
               <img
-                className="absolute inset-0 w-full h-full object-cover rounded-[14px]"
+                className="hive-media absolute inset-0 w-full h-full object-cover opacity-70"
                 src={activity.picture || cardImage.src}
                 alt={activity.title}
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
-                  // Fallback if image fails to load
                   const target = e.target as HTMLImageElement;
                   target.onerror = null;
                   target.src = cardImage.src;
                 }}
               />
-              <div className="z-10 absolute w-full bottom-0 bg-[#3B3B3B] rounded-b-[14px] px-2 py-1 flex justify-center">
-                <span className="text-xs font-medium text-white h-[32px] flex items-center overflow-hidden">
-                  <span className="line-clamp-2 text-center">
-                    {activity.title}
-                  </span>
-                </span>
-              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              <span className="absolute bottom-2 left-2 right-2 text-[10px] md:text-[11px] font-medium leading-tight text-white line-clamp-2">
+                {activity.title}
+              </span>
             </div>
           ))}
         </div>
-      </a>
-    </div>
+      )}
+    </a>
   );
 }

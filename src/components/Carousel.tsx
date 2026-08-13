@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import ProgramCard from "./ProgramCard";
-import ActivityCard from "./ActivityCard"; // Import ActivityCard
+import ActivityCard from "./ActivityCard";
 
 interface Slide {
   type: "program" | "activity";
@@ -15,47 +15,39 @@ interface CarouselProps {
 
 export default function Carousel({ slides, type = "default" }: CarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(0); // -1 for left, 1 for right
+  const [direction, setDirection] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const itemCount = slides.length;
   const itemsPerSlide = isMobile ? 1 : 3;
   const totalGroups = Math.ceil(itemCount / itemsPerSlide);
 
-  // Add event listener to detect screen size changes
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    // Check initially
-    checkMobile();
-
-    // Add resize listener
-    window.addEventListener("resize", checkMobile);
-
-    // Clean up
-    return () => window.removeEventListener("resize", checkMobile);
+    const query = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
   }, []);
+
+  useEffect(() => {
+    if (currentIndex >= itemCount) setCurrentIndex(0);
+  }, [itemCount, currentIndex]);
 
   const goToPrevious = () => {
     setDirection(-1);
-    setCurrentIndex((prevIndex) => {
-      // Move backward by one group (3 items)
-      const newIndex = prevIndex - itemsPerSlide;
-      // If we go before the first item, loop to the last group
-      return newIndex < 0
+    setCurrentIndex((prev) => {
+      const next = prev - itemsPerSlide;
+      return next < 0
         ? Math.floor((itemCount - 1) / itemsPerSlide) * itemsPerSlide
-        : newIndex;
+        : next;
     });
   };
 
   const goToNext = () => {
     setDirection(1);
-    setCurrentIndex((prevIndex) => {
-      // Move forward by one group (3 items)
-      const newIndex = prevIndex + itemsPerSlide;
-      // If we go past the last item, loop to the first group
-      return newIndex >= itemCount ? 0 : newIndex;
+    setCurrentIndex((prev) => {
+      const next = prev + itemsPerSlide;
+      return next >= itemCount ? 0 : next;
     });
   };
 
@@ -65,149 +57,88 @@ export default function Carousel({ slides, type = "default" }: CarouselProps) {
     setCurrentIndex(targetIndex);
   };
 
+  const renderCard = (slide: Slide) =>
+    slide.type === "program" ? (
+      <ProgramCard item={slide.data} />
+    ) : (
+      <ActivityCard item={slide.data} />
+    );
+
+  if (!itemCount) return null;
+
   return (
     <div className="relative w-full mx-auto">
       <div
-        className={`overflow-hidden relative px-4 md:px-8 ${
-          type === "activities" ? "h-[350px]" : "h-[450px]"
+        className={`overflow-hidden relative px-1 py-3 ${
+          type === "activities" ? "min-h-[355px]" : "min-h-[445px]"
         }`}
       >
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout" custom={direction}>
           <motion.div
-            key={currentIndex}
-            custom={currentIndex}
-            initial={{ opacity: 0, x: direction * 1000 }}
+            key={`${currentIndex}-${itemsPerSlide}`}
+            initial={{ opacity: 0, x: direction * 64 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -1000 }}
-            transition={{
-              type: "tween",
-              duration: 0.3,
+            exit={{ opacity: 0, x: direction * -64 }}
+            transition={{ duration: 0.32, ease: [0.2, 0.75, 0.2, 1] }}
+            drag={isMobile ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.16}
+            onDragEnd={(_, info) => {
+              if (!isMobile) return;
+              if (info.offset.x < -55 || info.velocity.x < -500) goToNext();
+              if (info.offset.x > 55 || info.velocity.x > 500) goToPrevious();
             }}
-            className="w-full absolute left-0 right-0"
+            className="w-full absolute inset-x-0 top-3"
           >
-            <div className="hidden md:flex w-full">
+            <div className="hidden md:grid grid-cols-3 gap-4 lg:gap-5 w-full px-1">
               {[0, 1, 2].map((offset) => {
                 const index = currentIndex + offset;
-                // Only render if the index is valid
                 return index < itemCount ? (
-                  <div
-                    key={index}
-                    className="w-[calc(33.333%-1rem)] shrink-0 first:ml-0 ml-4"
-                  >
-                    <div>
-                      {slides[index].type === "program" && (
-                        <ProgramCard
-                          item={slides[index].data}
-                          key={slides[index].data.id}
-                        />
-                      )}
-                      {slides[index].type === "activity" && (
-                        <ActivityCard item={slides[index].data} />
-                      )}
-                    </div>
+                  <div key={index} className="min-w-0">
+                    {renderCard(slides[index])}
                   </div>
-                ) : null;
+                ) : (
+                  <div key={`empty-${offset}`} />
+                );
               })}
             </div>
-            <div className="md:hidden w-full">
-              {itemCount > 0 &&
-                currentIndex < itemCount &&
-                slides[currentIndex].type === "program" && (
-                  <div className="">
-                    <ProgramCard
-                      item={slides[currentIndex].data}
-                      key={slides[currentIndex].data.id}
-                    />
-                  </div>
-                )}
-              {itemCount > 0 &&
-                currentIndex < itemCount &&
-                slides[currentIndex].type === "activity" && (
-                  <div className="">
-                    <ActivityCard item={slides[currentIndex].data} />
-                  </div>
-                )}
+
+            <div className="md:hidden w-full pr-[9%] pl-1">
+              {currentIndex < itemCount && renderCard(slides[currentIndex])}
             </div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <div className="flex justify-center items-center gap-4 mt-6">
-        <button
-          onClick={goToPrevious}
-          className="bg-white/10 hover:bg-white/20 text-white p-3 rounded-full transition-colors"
-          aria-label="Previous slide"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M15 19l-7-7 7-7"
+      <div className="flex items-center justify-between gap-4 mt-4 px-1">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <span className="font-mono text-[11px] text-white/45 whitespace-nowrap">
+            {String(Math.floor(currentIndex / itemsPerSlide) + 1).padStart(2, "0")} / {String(totalGroups).padStart(2, "0")}
+          </span>
+          <div className="h-px bg-white/10 flex-1 max-w-[170px] overflow-hidden rounded-full">
+            <div
+              className="h-full bg-gradient-to-r from-[#02C9BF] to-[#BF02C9] transition-[width] duration-300"
+              style={{ width: `${((Math.floor(currentIndex / itemsPerSlide) + 1) / totalGroups) * 100}%` }}
             />
-          </svg>
-        </button>
-
-        <div className="flex gap-2">
-          {isMobile
-            ? // On mobile, show dot for each item
-              slides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`h-2 w-2 rounded-full transition-colors ${
-                    index === currentIndex
-                      ? "bg-white"
-                      : "bg-white/50 hover:bg-white/80"
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))
-            : // On desktop, show dot for each group of three
-              Array.from({ length: totalGroups }).map((_, groupIndex) => {
-                const startIndex = groupIndex * itemsPerSlide;
-                const isActive =
-                  currentIndex >= startIndex &&
-                  currentIndex < startIndex + itemsPerSlide;
-                return (
-                  <button
-                    key={groupIndex}
-                    onClick={() => goToSlide(groupIndex)}
-                    className={`h-2 w-2 rounded-full transition-colors ${
-                      isActive ? "bg-white" : "bg-white/50 hover:bg-white/80"
-                    }`}
-                    aria-label={`Go to group ${groupIndex + 1}`}
-                  />
-                );
-              })}
+          </div>
         </div>
 
-        <button
-          onClick={goToNext}
-          className="bg-white/10 hover:bg-white/20 text-white p-3 rounded-full transition-colors"
-          aria-label="Next slide"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+        <div className="flex items-center gap-2">
+          <button
+            onClick={goToPrevious}
+            className="h-11 w-11 rounded-full border border-white/10 bg-white/[0.045] hover:bg-white/[0.09] hover:border-white/20 text-white flex items-center justify-center transition-all duration-200"
+            aria-label="Prethodni slajd"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </button>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button
+            onClick={goToNext}
+            className="h-11 w-11 rounded-full border border-white/10 bg-white/[0.045] hover:bg-white/[0.09] hover:border-[#02C9BF]/40 text-white flex items-center justify-center transition-all duration-200"
+            aria-label="Sljedeći slajd"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </div>
   );

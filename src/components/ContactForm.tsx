@@ -3,114 +3,105 @@ import { FormInput } from "./FormInput";
 
 export const ContactForm: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
     const formData = new FormData(form);
+    setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/mailerlite", {
         method: "POST",
         body: formData,
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
-      }
-
+      if (!response.ok) throw new Error(data.message || "Something went wrong");
       setIsSubmitted(true);
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert(
-        "Sorry, there was an error submitting your form. Please try again."
-      );
+      alert("Sorry, there was an error submitting your form. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   return (
-    <section className="pt-8 pb-10 px-[30px] md:px-0 max-w-sm mx-auto">
-      {isSubmitted ? (
-        <div className="w-full text-center">
-          <h1 className="text-white text-4xl font-semibold leading-10 mb-6">
-            Hvala Vam!
-          </h1>
-          <p className="text-white text-lg leading-7">
-            Vaša poruka je uspešno poslata. Kontaktiraćemo Vas uskoro!
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="w-full text-black">
+    <section className="w-full max-w-[620px] px-[18px] md:px-0 py-8 md:py-12">
+      <div data-spotlight className="hive-card hive-beam rounded-[28px] p-5 sm:p-7 md:p-9 overflow-hidden">
+        {isSubmitted ? (
+          <div className="w-full text-center py-10">
+            <span className="hive-eyebrow mb-4">HIVE</span>
+            <h1 className="hive-heading text-white text-[38px] md:text-[48px] font-semibold leading-none mb-5">
+              Hvala Vam!
+            </h1>
+            <p className="hive-muted text-base md:text-lg leading-7">
+              Vaša poruka je uspešno poslata. Kontaktiraćemo Vas uskoro!
+            </p>
+          </div>
+        ) : (
+          <>
             <div className="w-full">
-              <h1 className="text-white flex-1 shrink gap-2.5 w-full text-4xl font-semibold leading-10 capitalize">
+              <span className="hive-eyebrow mb-4">KONTAKT</span>
+              <h1 className="hive-heading text-white text-[38px] md:text-[50px] font-semibold leading-none">
                 Kontaktirajte nas!
               </h1>
-              <p className="text-white mt-5 w-full text-base leading-6">
-                Zdravo! Unesite Vaše informacije i kategorije ili aktivnosti za
-                koje ste zainteresovani.
+              <p className="hive-muted mt-5 text-base leading-7 max-w-[520px]">
+                Zdravo! Unesite Vaše informacije i kategorije ili aktivnosti za koje ste zainteresovani.
               </p>
             </div>
-          </div>
 
-          <form
-            onSubmit={submit}
-            className="mt-8 w-full text-base leading-snug"
-          >
-            <div className="w-full text-black space-y-4">
-              <FormInput
-                icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/882550ed05f793a76abdaee5de9f9178b008d82df37653e81a7d488160d08eac"
-                placeholder="Ime/Naziv firme *"
-                name="name"
-                required
-              />
-
-              <FormInput
-                icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/0bc1ea54608363a9b1b1aa94d0ba1c1ed3ca653e6245ddd977f4bc95cd048f0e"
-                placeholder="Email Adresa *"
-                type="email"
-                name="email"
-                required
-              />
-
-              <FormInput
-                icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/2f1198c9512998f3d7532573b501fd1751f99e9485bae5ea245d679be650b4ee"
-                placeholder="Broj telefona *"
-                type="tel"
-                name="mobile"
-                required
-              />
-
-              <div className="relative flex items-center">
-                <textarea
-                  name="message"
-                  id="message"
-                  placeholder="Poruka *"
+            <form onSubmit={submit} className="mt-8 w-full text-base leading-snug">
+              <div className="w-full space-y-3.5">
+                <FormInput
+                  icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/882550ed05f793a76abdaee5de9f9178b008d82df37653e81a7d488160d08eac"
+                  placeholder="Ime/Naziv firme *"
+                  name="name"
                   required
-                  rows={4}
-                  className="flex-1 p-4 pl-12 text-neutral-900 bg-neutral-50 rounded-3xl w-full focus:outline-none focus:ring-2 focus:ring-fuchsia-500"
-                ></textarea>
-                <img
-                  loading="lazy"
-                  src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNiZGJkYmQiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLW1lc3NhZ2UtY2lyY2xlLWljb24gbHVjaWRlLW1lc3NhZ2UtY2lyY2xlIj48cGF0aCBkPSJNNy45IDIwQTkgOSAwIDEgMCA0IDE2LjFMMiAyMloiLz48L3N2Zz4="
-                  className="absolute left-4 top-4 w-6 h-6 pointer-events-none"
-                  alt="Message icon"
                 />
-              </div>
-            </div>
+                <FormInput
+                  icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/0bc1ea54608363a9b1b1aa94d0ba1c1ed3ca653e6245ddd977f4bc95cd048f0e"
+                  placeholder="Email Adresa *"
+                  type="email"
+                  name="email"
+                  required
+                />
+                <FormInput
+                  icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/2f1198c9512998f3d7532573b501fd1751f99e9485bae5ea245d679be650b4ee"
+                  placeholder="Broj telefona *"
+                  type="tel"
+                  name="mobile"
+                  required
+                />
 
-            <div className="mt-8">
-              <button
-                className="flex justify-center items-center gap-3 px-12 py-3 w-full font-semibold text-center text-white bg-fuchsia-600 rounded-3xl min-h-[46px] hover:bg-fuchsia-700 transition-colors"
-                type="submit"
-              >
-                Kontaktiraj nas!
-              </button>
-            </div>
-          </form>
-        </>
-      )}
+                <label className="group relative flex items-start bg-white/[0.045] rounded-2xl border border-white/10 transition-all duration-200 focus-within:border-[#02C9BF]/45 focus-within:ring-4 focus-within:ring-[#02C9BF]/[0.06]">
+                  <span className="absolute left-5 top-4 text-white/45" aria-hidden="true">✦</span>
+                  <textarea
+                    name="message"
+                    id="message"
+                    placeholder="Poruka *"
+                    required
+                    rows={5}
+                    className="w-full p-4 pl-12 text-white bg-transparent rounded-2xl placeholder:text-white/35 focus:outline-none resize-y min-h-[130px]"
+                  />
+                </label>
+              </div>
+
+              <div className="mt-5">
+                <button
+                  className="hive-btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
+                  type="submit"
+                  disabled={isSubmitting}
+                >
+                  <span>{isSubmitting ? "Slanje..." : "Kontaktiraj nas!"}</span>
+                  {!isSubmitting && <span aria-hidden="true">↗</span>}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </div>
     </section>
   );
 };

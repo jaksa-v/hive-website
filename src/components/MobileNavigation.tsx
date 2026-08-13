@@ -1,109 +1,97 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import hiveLogo from "../assets/hive-logo-alternative.png";
-import menuIcon from "../assets/menu-icon.png";
+
+const navItems = [
+  { label: "Naslovna", href: "/" },
+  { label: "Aktivnosti", href: "/categories" },
+  { label: "Programi", href: "/programs" },
+  { label: "O nama", href: "/about" },
+  { label: "Kontakt", href: "/contact" },
+];
 
 export default function MobileNavigation() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-    if (!isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-  };
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   return (
     <>
-      <div className="flex md:hidden justify-between items-center fixed top-0 left-0 right-0 z-50 text-white py-2 px-4 bg-[#2B2B2B]/80 backdrop-blur-sm">
-        <a href="/">
-          <img className="h-20 w-20 -my-3" src={hiveLogo.src} alt="Hive logo" />
+      <div
+        data-hive-nav
+        className="hive-nav flex md:hidden justify-between items-center fixed top-0 left-0 right-0 z-50 text-white h-[64px] px-[18px]"
+      >
+        <a href="/" aria-label="HIVE naslovna" className="flex items-center">
+          <img className="h-[58px] w-[58px] object-contain" src={hiveLogo.src} alt="Hive logo" />
         </a>
         <button
-          onClick={toggleMenu}
-          className="h-8 w-8 flex items-center justify-center focus:outline-none"
-          aria-label="Toggle menu"
+          onClick={() => setIsOpen(true)}
+          className="h-10 w-10 rounded-full border border-white/10 bg-white/[0.05] flex flex-col items-center justify-center gap-[5px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#02C9BF]"
+          aria-label="Otvori meni"
+          aria-expanded={isOpen}
         >
-          <img
-            className="h-8 w-8 cursor-pointer"
-            src={menuIcon.src}
-            alt="Menu icon"
-          />
+          <span className="block h-[1.5px] w-[17px] bg-white"></span>
+          <span className="block h-[1.5px] w-[17px] bg-white"></span>
         </button>
       </div>
 
-      {/* Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 bg-black/65 backdrop-blur-sm z-[60] transition-opacity duration-300 md:hidden ${
           isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
-        onClick={toggleMenu}
+        onClick={() => setIsOpen(false)}
+        aria-hidden="true"
       />
 
-      {/* Mobile Menu Panel */}
-      <div
-        className={`fixed top-0 right-0 h-full w-80 bg-[#2B2B2B] z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
+      <aside
+        className={`fixed top-0 right-0 h-full w-[min(88vw,360px)] bg-[#141719]/95 backdrop-blur-2xl z-[70] border-l border-white/10 transform transition-transform duration-300 ease-out md:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
+        aria-hidden={!isOpen}
       >
-        <div className="flex flex-col h-full">
-          <div className="flex justify-end p-4">
+        <div className="flex flex-col h-full p-5">
+          <div className="flex items-center justify-between pb-6 border-b border-white/10">
+            <img className="h-16 w-16 object-contain" src={hiveLogo.src} alt="Hive logo" />
             <button
-              onClick={toggleMenu}
-              className="text-white hover:text-gray-300 focus:outline-none"
-              aria-label="Close menu"
+              onClick={() => setIsOpen(false)}
+              className="h-10 w-10 rounded-full border border-white/10 bg-white/[0.04] flex items-center justify-center text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#02C9BF]"
+              aria-label="Zatvori meni"
             >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <nav className="flex flex-col px-4 py-6 space-y-3">
-            <a
-              href="/"
-              className="text-white hover:bg-white/10 py-3 px-4 text-lg font-medium rounded-[20px] transition-colors duration-200 bg-white/5 backdrop-blur-sm"
-            >
-              Naslovna
-            </a>
-            <a
-              href="/categories"
-              className="text-white hover:bg-white/10 py-3 px-4 text-lg font-medium rounded-[20px] transition-colors duration-200 bg-white/5 backdrop-blur-sm"
-            >
-              Aktivnosti
-            </a>
-            <a
-              href="/programs"
-              className="text-white hover:bg-white/10 py-3 px-4 text-lg font-medium rounded-[20px] transition-colors duration-200 bg-white/5 backdrop-blur-sm"
-            >
-              Programi
-            </a>
-            <a
-              href="/about"
-              className="text-white hover:bg-white/10 py-3 px-4 text-lg font-medium rounded-[20px] transition-colors duration-200 bg-white/5 backdrop-blur-sm"
-            >
-              O nama
-            </a>
-            <a
-              href="/contact"
-              className="text-white hover:bg-white/10 py-3 px-4 text-lg font-medium rounded-[20px] transition-colors duration-200 bg-white/5 backdrop-blur-sm"
-            >
-              Kontakt
-            </a>
+          <nav className="flex flex-col pt-7 gap-2">
+            {navItems.map((item, index) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`group flex items-center justify-between py-4 px-4 rounded-2xl border transition-all duration-200 ${
+                  item.label === "Kontakt"
+                    ? "mt-3 bg-[#BF02C9] border-[#BF02C9] text-white"
+                    : "border-white/[0.07] bg-white/[0.035] text-white hover:bg-white/[0.07]"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <span className="font-mono text-[10px] text-white/40">0{index + 1}</span>
+                  <span className="text-[17px] font-semibold">{item.label}</span>
+                </span>
+                <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </a>
+            ))}
           </nav>
+
+          <div className="mt-auto pt-6 border-t border-white/10 text-sm text-white/45">
+            Iskustvo koje gradi tim.
+          </div>
         </div>
-      </div>
+      </aside>
     </>
   );
 }
