@@ -4,24 +4,26 @@ import { FormInput } from "./FormInput";
 export const ContactForm: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionFailed, setSubmissionFailed] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const formData = new FormData(form);
+    const body = new URLSearchParams();
+    new FormData(e.currentTarget).forEach((value, name) => {
+      if (typeof value === "string") body.append(name, value);
+    });
     setIsSubmitting(true);
+    setSubmissionFailed(false);
 
     try {
-      const response = await fetch("/api/mailerlite", {
+      const response = await fetch("/contact-form.html", {
         method: "POST",
-        body: formData,
+        body,
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Something went wrong");
+      if (!response.ok) throw new Error("Contact form submission failed");
       setIsSubmitted(true);
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      alert("Sorry, there was an error submitting your form. Please try again.");
+    } catch {
+      setSubmissionFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -52,7 +54,12 @@ export const ContactForm: React.FC = () => {
               </p>
             </div>
 
-            <form onSubmit={submit} className="mt-8 w-full text-base leading-snug">
+            <form method="POST" action="/contact-form.html" onSubmit={submit} className="mt-8 w-full text-base leading-snug">
+              <input type="hidden" name="form-name" value="hive-contact" />
+              <label hidden>
+                Ostavite ovo polje prazno
+                <input name="bot-field" tabIndex={-1} autoComplete="off" />
+              </label>
               <div className="w-full space-y-3.5">
                 <FormInput
                   icon="https://cdn.builder.io/api/v1/image/assets/726deaa1fcc84d7f9722de30ef6f2b4e/882550ed05f793a76abdaee5de9f9178b008d82df37653e81a7d488160d08eac"
@@ -98,6 +105,12 @@ export const ContactForm: React.FC = () => {
                   {!isSubmitting && <span aria-hidden="true">↗</span>}
                 </button>
               </div>
+              {submissionFailed && (
+                <p role="alert" className="hive-muted mt-4">
+                  Slanje nije uspjelo. Pokušajte ponovo ili nam pišite na{" "}
+                  <a className="underline" href="mailto:office@hiveagency.me">office@hiveagency.me</a>.
+                </p>
+              )}
             </form>
           </>
         )}
